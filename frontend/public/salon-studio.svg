@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" role="img" aria-labelledby="title">
+  <title id="title">Original illustration of a salon studio</title>
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#153f32"/><stop offset="1" stop-color="#376b56"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#d8e6cf"/><stop offset=".58" stop-color="#a9c4b2"/><stop offset="1" stop-color="#789887"/>
+    </linearGradient>
+    <linearGradient id="seat" x2="1" y2="1">
+      <stop stop-color="#32705b"/><stop offset="1" stop-color="#153b30"/>
+    </linearGradient>
+    <pattern id="slats" width="10" height="5" patternUnits="userSpaceOnUse">
+      <path d="M1 0v5" stroke="#a4b4a0" stroke-opacity=".17"/>
+    </pattern>
+  </defs>
+  <rect width="680" height="480" fill="url(#wall)"/>
+  <path d="M0 0h190v389H0zM567 0h113v389H567z" fill="url(#slats)"/>
+  <path d="M0 384h680v96H0z" fill="#eadcc1"/>
+  <path d="M0 404h680M0 432h680M146 384l-78 96m180-96-35 96m137-96 8 96m93-96 53 96m48-96 94 96" fill="none" stroke="#b9a98d" stroke-opacity=".48"/>
+  <path d="M0 377h680v12H0z" fill="#214c3d"/>
+  <path d="M232 303V137a96 96 0 0 1 192 0v166z" fill="#234c3e"/>
+  <path d="M226 289V131a94 94 0 0 1 188 0v158z" fill="#c0a575"/>
+  <path d="M234 287V130a86 86 0 0 1 172 0v157z" fill="url(#glass)"/>
+  <path d="M242 154a85 85 0 0 1 152-62L234 216zm-8 101v-16L406 113v20L251 255z" fill="#f6f4dc" opacity=".25"/>
+  <path d="M182 268h283v16H182z" rx="4" fill="#e9d6ad"/>
+  <path d="M191 284h266v49H191z" fill="#9d7759"/>
+  <path d="M197 290h254v38H197z" fill="none" stroke="#cda783"/>
+  <path d="M282 307h84" stroke="#553d31" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#cbb989"><path d="M200 234h14v34h-14z"/><path d="M204 225h6v9h-6z"/><path d="M423 232h16v36h-16z"/><path d="M426 221h11v11h-11z"/></g>
+  <g fill="#f0dba3"><circle cx="180" cy="134" r="21" opacity=".12"/><circle cx="458" cy="134" r="21" opacity=".12"/><rect x="175" y="113" width="10" height="42" rx="5"/><rect x="453" y="113" width="10" height="42" rx="5"/></g>
+  <ellipse cx="320" cy="422" rx="104" ry="19" fill="#5b6050" opacity=".23"/>
+  <path d="M281 330h80l-13 53h-54z" fill="#244a3e"/>
+  <path d="M312 355h18v50h-18z" fill="#b0966d"/>
+  <path d="M319 394l-54 23h111l-48-23z" fill="#ac9167"/>
+  <path d="M242 243c1-23 16-37 37-39 28-3 59-3 85 0 20 3 34 16 37 39l-9 66H249z" fill="url(#seat)" stroke="#618b76" stroke-width="3"/>
+  <path d="M255 238c3-16 14-24 31-26 22-2 48-2 68 0 17 2 28 11 31 26" fill="none" stroke="#7baa91" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M249 276c-10-7-21-4-23 5-3 10 8 12 20 20l10 22h132l9-22c12-7 23-11 20-20-3-9-15-12-24-5l-14 20H264z" fill="#244e40"/>
+  <rect x="251" y="301" width="141" height="33" rx="14" fill="url(#seat)" stroke="#618b76" stroke-width="3"/>
+  <path d="M505 293c26-34 18-63 32-90m-12 81c13-22 38-33 57-43m-59 41-33-58m36 34 17-25" fill="none" stroke="#b8b58e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M540 173c13 26 5 45-15 55-5-21 4-39 15-55zm40 62c-4 20-20 29-39 25 11-17 22-24 39-25zm-96-23c24 1 34 16 34 34-20-3-31-15-34-34zm76 4c1 18-9 27-23 32 2-16 8-26 23-32z" fill="#8bac91"/>
+  <path d="M502 288h53l-8 80h-37z" fill="#d8bc93"/>
+  <path d="M501 287h55v9h-55z" fill="#ead6ad"/>
+  <path d="M52 320h86v11H52zM63 331h6v52h-6zm57 0h6v52h-6z" fill="#d4bb91"/>
+  <path d="M76 300h31v20H76zM79 290h25v10H79z" fill="#a98d62"/>
+  <path d="M109 299h13v21h-13z" fill="#e8d0a7"/>
+</svg>

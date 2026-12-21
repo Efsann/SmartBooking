@@ -1,0 +1,9 @@
+[Unit]
+Description=Run SmartBooking backup every morning
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Baku
+Persistent=true
+
+[Install]
+WantedBy=timers.target

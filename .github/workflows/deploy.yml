@@ -1,0 +1,44 @@
+name: Deploy approved release to VM1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: smartbooking-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Send tested source over pinned SSH
+        env:
+          SSH_HOST: ${{ vars.SMARTBOOKING_SSH_HOST }}
+          SSH_PORT: ${{ vars.SMARTBOOKING_SSH_PORT }}
+          SSH_KEY: ${{ secrets.SMARTBOOKING_DEPLOY_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SMARTBOOKING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ $SSH_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $SSH_PORT =~ ^[0-9]{1,5}$ ]]
+          [[ -n "$SSH_KEY" && -n "$SSH_KNOWN_HOSTS" ]]
+          directory="$(mktemp -d)"
+          trap 'rm -rf -- "$directory"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$directory/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$directory/known_hosts"
+          git archive --format=tar.gz --output="$directory/release.tar.gz" "$GITHUB_SHA"
+          checksum="$(sha256sum "$directory/release.tar.gz" | cut -d ' ' -f 1)"
+          ssh -T -p "$SSH_PORT" -i "$directory/key" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$directory/known_hosts" -o ConnectTimeout=15 \
+            "smartbooking-deploy@$SSH_HOST" "deploy $GITHUB_SHA $checksum" < "$directory/release.tar.gz"

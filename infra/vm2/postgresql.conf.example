@@ -1,0 +1,14 @@
+# Save as conf.d/90-smartbooking.conf. Replace VM2_PRIVATE_ADDRESS.
+listen_addresses = 'VM2_PRIVATE_ADDRESS'
+port = 5432
+ssl = on
+ssl_cert_file = '/etc/postgresql/16/main/tls/server.crt'
+ssl_key_file = '/etc/postgresql/16/main/tls/server.key'
+ssl_min_protocol_version = 'TLSv1.2'
+password_encryption = 'scram-sha-256'
+timezone = 'UTC'
+log_connections = on
+log_disconnections = on
+log_statement = 'none'
+log_min_error_statement = 'panic'
+log_error_verbosity = 'terse'

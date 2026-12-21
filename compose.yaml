@@ -1,0 +1,56 @@
+name: smartbooking-local
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+x-env: &backend-env
+  ENVIRONMENT: development
+  APP_ORIGIN: "${APP_ORIGIN:-http://127.0.0.1:8080}"
+  BUSINESS_SLUG: "${BUSINESS_SLUG:-smartbooking}"
+  DB_HOST: db
+  DB_NAME: smartbooking
+  DB_USER: smartbooking
+  DB_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+services:
+  db:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_DB: smartbooking
+      POSTGRES_USER: smartbooking
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartbooking -d smartbooking"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    logging: *log
+  migrate:
+    build: ./backend
+    environment: *backend-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *log
+  api:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+    restart: unless-stopped
+    logging: *log
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *log
+volumes:
+  db-data:

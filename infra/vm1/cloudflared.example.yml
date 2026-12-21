@@ -1,0 +1,6 @@
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /run/secrets/tunnel-credentials.json
+ingress:
+  - hostname: booking.example.invalid
+    service: http://web:8080
+  - service: http_status:404

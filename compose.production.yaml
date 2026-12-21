@@ -1,0 +1,84 @@
+name: smartbooking
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  logging: *log
+x-api: &api
+  build: ./backend
+  image: "smartbooking-api:${RELEASE_TAG:?Use an immutable release SHA}"
+  read_only: true
+  tmpfs: ["/tmp:size=32m"]
+  volumes:
+    - "${SMARTBOOKING_STATE_DIR:-/opt/smartbooking/state}/secrets/db-ca.crt:/run/smartbooking/db-ca.crt:ro"
+  extra_hosts: ["db.smartbooking.internal:${DB_PRIVATE_ADDRESS:?Set the private IPv4 address of VM2}"]
+  networks: [app]
+services:
+  api:
+    <<: [*api, *hardening]
+    env_file:
+      - path: "${SMARTBOOKING_STATE_DIR:-/opt/smartbooking/state}/runtime.env"
+        format: raw
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+  migrate:
+    <<: [*api, *hardening]
+    profiles: ["ops"]
+    restart: "no"
+    env_file:
+      - path: "${SMARTBOOKING_STATE_DIR:-/opt/smartbooking/state}/migration.env"
+        format: raw
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.cli grant-runtime"]
+  web:
+    <<: *hardening
+    build: ./frontend
+    image: "smartbooking-web:${RELEASE_TAG:?Use an immutable release SHA}"
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    ports: ["127.0.0.1:8080:8080"]
+    networks:
+      app:
+      ingress:
+      monitor:
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      api: { condition: service_healthy }
+  tunnel:
+    <<: *hardening
+    image: cloudflare/cloudflared:2026.3.0
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    read_only: true
+    volumes:
+      - "${SMARTBOOKING_STATE_DIR:-/opt/smartbooking/state}/cloudflared.yml:/etc/cloudflared/config.yml:ro"
+      - "${SMARTBOOKING_STATE_DIR:-/opt/smartbooking/state}/secrets/tunnel-credentials.json:/run/secrets/tunnel-credentials.json:ro"
+    networks:
+      ingress:
+        ipv4_address: 172.30.243.2
+    depends_on:
+      web: { condition: service_healthy }
+  kuma:
+    image: louislam/uptime-kuma:2.5.12
+    <<: *hardening
+    cap_drop: []
+    ports: ["127.0.0.1:3001:3001"]
+    volumes: ["kuma-data:/app/data"]
+    networks: [monitor]
+volumes:
+  kuma-data:
+networks:
+  app:
+  ingress:
+    ipam:
+      config: [{ subnet: 172.30.243.0/28 }]
+  monitor:

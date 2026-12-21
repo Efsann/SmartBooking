@@ -1,0 +1,6 @@
+# Dedicated PostgreSQL cluster. Replace VM1_PRIVATE_ADDRESS with a specific IP.
+local   all          postgres                       peer
+hostssl smartbooking sb_app    VM1_PRIVATE_ADDRESS/32 scram-sha-256
+hostssl smartbooking sb_owner  VM1_PRIVATE_ADDRESS/32 scram-sha-256
+host    all          all        0.0.0.0/0            reject
+host    all          all        ::/0                 reject
