@@ -9,6 +9,9 @@ checkout="$ROOT/releases/$release"
 test -f "$checkout/compose.production.yaml"
 export RELEASE_TAG=$release SMARTBOOKING_STATE_DIR="$ROOT/state"
 compose=(docker compose --project-directory "$checkout" --env-file "$ROOT/state/deploy.env" -f "$checkout/compose.production.yaml")
+if [[ -f "$ROOT/state/compose.public.yaml" ]]; then
+    compose+=(-f "$ROOT/state/compose.public.yaml")
+fi
 
 if [[ $mode == --build ]]; then
     "${compose[@]}" build --pull api web

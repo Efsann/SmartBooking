@@ -1,5 +1,38 @@
 # Two-VM installation and deployment
 
+## Active SmartBooking tunnel
+
+The deployed zone is `smartbooking.dpdns.org`. The named tunnel `smartbooking` has UUID `b2e387ad-b151-4f4c-b721-ff575b226f57`. Its proxied apex CNAME points to `b2e387ad-b151-4f4c-b721-ff575b226f57.cfargotunnel.com`. This is an existing installation. Do not repeat tunnel creation, database bootstrap or seeding. Follow the [Azerbaijani operator guide](VIRTUALBOX_AZ.md) for the private lab endpoints.
+
+VM1 runs the original production file plus the [public overlay](../infra/vm1/compose.public.yaml) installed in `/opt/smartbooking/state`. The deployment account owns that private directory. The actual image runs as 65532. Its tunnel JSON is 0440 and the container has the file's numerical group as a supplementary group through `SMARTBOOKING_CREDENTIAL_GID` in deploy.env. The Cloudflare account certificate stays on the operator workstation. Keep the connector JSON, local account certificate, Windows DPAPI files and database secrets outside the repository.
+
+Use these checks on VM1. Avoid printing the expanded Compose configuration because it includes passwords.
+
+```bash
+cd /opt/smartbooking/current
+export SMARTBOOKING_STATE_DIR=/opt/smartbooking/state
+export RELEASE_TAG="$(basename "$(readlink -f /opt/smartbooking/current)")"
+state=$SMARTBOOKING_STATE_DIR
+compose=(docker compose --env-file "$state/deploy.env" -f compose.production.yaml -f "$state/compose.public.yaml")
+"${compose[@]}" --profile ops config --quiet
+"${compose[@]}" ps
+docker network inspect smartbooking_ingress --format '{{range .Containers}}{{.Name}} {{.IPv4Address}} {{end}}'
+curl -fsS https://smartbooking.dpdns.org/api/ready
+```
+
+The original Docker network assigned .2 dynamically to web. The overlay reserves 172.30.243.3 for web and leaves 172.30.243.2 exclusively for the trusted connector. For a new release, review the Nginx and tunnel templates, stage the overlay, and run the [renderer](../infra/vm1/render-public.py) against that release. Set APP_ORIGIN in both production environment files to `https://smartbooking.dpdns.org`. Keep the demo configuration separate. Check the rendered files before recreating their containers. When replacing a bind-mounted file by rename, recreate the consuming container so it sees the new inode.
+
+```bash
+python3 "$state/render-public.py" "$PWD" "$state" smartbooking.dpdns.org b2e387ad-b151-4f4c-b721-ff575b226f57
+docker run --rm --network none --read-only --cap-drop ALL \
+  -v "$state/cloudflared.yml:/etc/cloudflared/config.yml:ro" cloudflare/cloudflared:2026.3.0 \
+  tunnel --config /etc/cloudflared/config.yml ingress validate
+"${compose[@]}" up -d --no-build --wait --wait-timeout 240 api web
+"${compose[@]}" up -d --no-deps --no-build tunnel
+```
+
+Use the overlay consistently for maintenance. The checked-in release helper now detects the overlay in state. An older installed release helper must be updated before the next automated release. For emergency isolation, stop only the connector with `"${compose[@]}" stop tunnel`. Restore with `"${compose[@]}" up -d --no-deps --no-build tunnel` after verification. The host and both VMs must stay powered and connected. A Windows SSH forward is needed only for private management and the separate demo.
+
 Use exactly two Ubuntu 24.04 LTS virtual machines on a private IPv4 network. This architecture can have 0 AZN incremental infrastructure cost if the students have two existing lab or tuition-covered VMs and an existing Cloudflare-managed domain or delegated hostname. No new domain, paid API or managed database is needed under those conditions.
 
 | Machine | Services | Network |

@@ -1,0 +1,12 @@
+# Layer over compose.production.yaml on VM1. Keep the trusted IP exclusive to cloudflared.
+services:
+  web:
+    networks:
+      ingress:
+        ipv4_address: 172.30.243.3
+    volumes:
+      - "${SMARTBOOKING_STATE_DIR:-/opt/smartbooking/state}/nginx.public.conf:/etc/nginx/nginx.conf:ro"
+  tunnel:
+    # The tunnel file is 0440 in a private host directory. No account certificate is mounted.
+    group_add:
+      - "${SMARTBOOKING_CREDENTIAL_GID:?Set the tunnel credential file group}"

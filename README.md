@@ -1,5 +1,9 @@
 # SmartBooking v1.2
 
+[Public website](https://smartbooking.dpdns.org/) · [Staff portal](https://smartbooking.dpdns.org/admin) · [Readiness](https://smartbooking.dpdns.org/api/ready)
+
+[VirtualBox laboratory and diagram (AZ)](docs/VIRTUALBOX_AZ.md) · [University demonstration checklist (AZ)](docs/UNIVERSITY_LAB_CHECKLIST_AZ.md)
+
 Bilingual appointment booking and live queue management for a single salon, barbershop or service business. Customers browse services, choose a qualified specialist and manage future appointments with a private tracking link. Staff run the queue and record completed payments. Owners manage staff accounts, expenses and financial reporting.
 
 ## Local quick start

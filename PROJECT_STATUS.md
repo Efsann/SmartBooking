@@ -1,5 +1,21 @@
 # SmartBooking release status
 
+## University demonstration · 22 December 2026
+
+The public catalog now has eight active services, five fictional specialists, four categories and nine qualified combinations. The owner API configured 09:00–21:00 every day in Asia/Baku. All 72 availability checks across eight days returned slots. No customer, booking or payment was created for this update. The production booking wizard uses fixed 36 px markers with compact labels on phones. See [test evidence](TEST_RESULTS.md) and the [presentation checklist](docs/UNIVERSITY_LAB_CHECKLIST_AZ.md).
+
+## Public deployment · 22 December 2026, Asia/Baku
+
+[SmartBooking](https://smartbooking.dpdns.org/) is served through the persistent Cloudflare named tunnel `smartbooking` on VM1. The live containers use the existing 8e55a2c application images and the public Compose overlay. PostgreSQL remains on VM2. Public access recovered automatically after a VM1 reboot while all three Windows SSH forwards were absent. The private demo and monitoring forwards were then restored. All three Kuma probes reported UP.
+
+Chrome sign-in, finance, cookie attributes, logout and origin checks passed. The earlier public HTTPS checks used one isolated test service and employee. Both were deactivated and their transactions remain cancelled. They are separate from the active university catalog. VM1 had about 1.2 GB free. See [the current deployment diagram](docs/VIRTUALBOX_AZ.md) and [results](TEST_RESULTS.md).
+
+## Two-VM lab · 22 December 2026, Asia/Baku
+
+Deployed main at `8e55a2c` to the two existing Ubuntu 24.04.5 guests. VM1 runs the production Compose web and API services, a local TLS endpoint, Uptime Kuma and a separate development demo stack. VM2 serves PostgreSQL 16.16 on the internal network with verify-full TLS, separate database roles and scheduled backups. Both guests recovered after individual reboots. The restored database, preserved accounts and catalog, 9 browser tests, booking CRUD, live queue registration and both monitoring probes were checked. See [verification](TEST_RESULTS.md) and [operator guide](docs/VIRTUALBOX_AZ.md).
+
+The first lab stage was private. The subsequent public deployment above added DNS and HTTPS. Windows SSH forwarding must be reconnected after a guest restart only for private lab use. VM1 had about 1.3 GB free before the tunnel image was installed.
+
 ## Desktop navigation fix
 
 The Azerbaijani navigation now wraps between links when the header runs out of space. The original 1280 px overflow assertion remains in place. Local verification passed with 17 backend tests, 6 frontend unit tests, the TypeScript and Vite build, and 9 Playwright tests including a new regression at the desktop breakpoint and with enlarged text. See [test results](TEST_RESULTS.md) and [CI runs on main](https://github.com/Efsann/SmartBooking/actions/workflows/ci.yml?query=branch%3Amain). No database, infrastructure or deployment changes were needed.
