@@ -1,4 +1,8 @@
 const words = {
+  stepStaff: ['Staff', 'Usta'],
+  stepTime: ['Time', 'Vaxt'],
+  stepDetails: ['Details', 'Əlaqə'],
+  stepReview: ['Review', 'Yekun'],
   menu: ['Main menu', 'Əsas menyu'],
   footerNav: ['Footer navigation', 'Alt menyu'],
   called: ['Called', 'Çağırılıb'],

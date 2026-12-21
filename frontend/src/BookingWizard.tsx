@@ -23,7 +23,13 @@ function Wizard({ catalog }: { catalog: Catalog }) {
   const action = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (step > 0) heading.current?.focus(); }, [step]);
-  const phases = ['service', 'employee', 'chooseSlot', 'contactDetails', 'reviewBooking'];
+  const phases = [
+    { title: 'service', short: 'service' },
+    { title: 'employee', short: 'stepStaff' },
+    { title: 'chooseSlot', short: 'stepTime' },
+    { title: 'contactDetails', short: 'stepDetails' },
+    { title: 'reviewBooking', short: 'stepReview' },
+  ];
   const offering = catalog.services.find((item) => item.id === service);
   const qualified = catalog.employees.filter((item) => item.service_ids.includes(service));
   const provider = qualified.find((item) => item.id === staff);
@@ -53,12 +59,15 @@ function Wizard({ catalog }: { catalog: Catalog }) {
   return <div className="booking-layout">
     <section className="card flow">
       <ol className="wizard-progress" aria-label={t('book')}>
-        {phases.map((phase, index) => <li key={phase} aria-current={index === step ? 'step' : undefined}>
-          <span className={index < step ? 'step-done' : ''}>{index < step ? <Check size={15} aria-hidden="true" /> : index + 1}</span>
-          <span>{t(phase)}</span>
+        {phases.map((phase, index) => <li key={phase.title} aria-current={index === step ? 'step' : undefined}>
+          <span className={index < step ? 'step-marker step-done' : 'step-marker'}>
+            {index < step ? <Check size={18} aria-hidden="true" /> : index + 1}
+          </span>
+          <span className="step-label">{t(phase.title)}</span>
+          <span className="step-short">{t(phase.short)}</span>
         </li>)}
       </ol>
-      <h2 ref={heading} tabIndex={-1}>{t(phases[step])}</h2>
+      <h2 ref={heading} tabIndex={-1}>{t(phases[step].title)}</h2>
       <form className="flow" onSubmit={submit}>
         {step === 0 && <Field label={t('service')}><Select required value={service} onChange={(event) => {
           setService(event.target.value); setStaff(''); setSlot('');

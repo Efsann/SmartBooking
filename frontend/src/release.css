@@ -27,9 +27,14 @@
 .menu-button { display: none; }
 .public-nav a { padding-inline: .6rem; }
 @media (min-width: 1051px) {
-  .public-nav { flex-wrap: wrap; justify-content: center; }
+  .public-nav { min-width: 0; flex-wrap: wrap; justify-content: center; }
+  .header-content .preferences { flex: none; }
   .public-nav a:not(:last-child) svg { display: none; }
   .header-content { gap: .65rem; padding-block: .45rem; }
+}
+@media (1050px < width < 1200px) {
+  .header-content { gap: .4rem; }
+  .public-nav a { padding-inline: .36rem; font-size: .875rem; }
 }
 .confirmation { color: var(--text); width: min(26rem, calc(100% - 2rem)); margin: auto; }
 .confirmation[open] { display: grid; gap: 1rem; }
