@@ -185,3 +185,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800
     }
   });
 }
+
+test('Azerbaijani desktop navigation keeps links and preferences on screen', async ({ page }) => {
+  await page.goto('/services');
+  await page.getByRole('button', { name: 'Azərbaycanca' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'az');
+  const header = page.locator('.header-content');
+  for (const [width, fontSize] of [[1051, 16], [1280, 20]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(size => { document.documentElement.style.fontSize = size + 'px'; }, fontSize);
+    await expect(header.locator('#public-navigation a').last()).toBeInViewport({ ratio: 1 });
+    await expect(header.locator('.preferences')).toBeInViewport({ ratio: 1 });
+    expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});

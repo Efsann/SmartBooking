@@ -27,8 +27,9 @@
 .menu-button { display: none; }
 .public-nav a { padding-inline: .6rem; }
 @media (min-width: 1051px) {
+  .public-nav { flex-wrap: wrap; justify-content: center; }
   .public-nav a:not(:last-child) svg { display: none; }
-  .header-content { gap: .65rem; }
+  .header-content { gap: .65rem; padding-block: .45rem; }
 }
 .confirmation { color: var(--text); width: min(26rem, calc(100% - 2rem)); margin: auto; }
 .confirmation[open] { display: grid; gap: 1rem; }

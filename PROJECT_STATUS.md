@@ -1,5 +1,9 @@
 # SmartBooking release status
 
+## Desktop navigation fix
+
+The Azerbaijani navigation now wraps between links when the header runs out of space. The original 1280 px overflow assertion remains in place. Local verification passed with 17 backend tests, 6 frontend unit tests, the TypeScript and Vite build, and 9 Playwright tests including a new regression at the desktop breakpoint and with enlarged text. See [test results](TEST_RESULTS.md) and [CI runs on main](https://github.com/Efsann/SmartBooking/actions/workflows/ci.yml?query=branch%3Amain). No database, infrastructure or deployment changes were needed.
+
 ## Initial Git import
 
 The local source matched all 112 files in the verified v1.2 review archive before repository preparation. The initial branch is `main`. Only blank credential templates belong in Git. Runtime credentials, local database clusters and recovery files stay outside the repository. Deployment requires a separate manual workflow.

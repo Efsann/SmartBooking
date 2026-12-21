@@ -1,5 +1,17 @@
 # SmartBooking v1.2 test results
 
+## Desktop navigation regression
+
+[CI job 156857853848](https://github.com/Efsann/SmartBooking/actions/runs/50825205252/job/156857853848) failed the document width assertion at `frontend/e2e/platform.spec.ts:177` on the Azerbaijani services page at 1280 px. The desktop navigation forced all links onto one row. Before the fix, local Playwright measured 1347 px of page width at 1280 px with 20 px root text. The new test failed against the old build at 1051 px with only 64% of the preferences control visible.
+
+Local Windows verification after reproducing the issue used an isolated PostgreSQL 16.16 instance on loopback port 55436.
+
+- Backend · `python -m pytest -q --tb=short` in `backend` with `TEST_DATABASE_URL` set to the isolated instance passed 17 tests with one Starlette deprecation warning.
+- Frontend · `npm test` in `frontend` passed 6 tests. `npm run build` passed TypeScript and Vite.
+- Browser · `npm run test:e2e` passed all 9 tests using Edge via Playwright against Nginx on port 8081, the production frontend build and FastAPI. Both the original 1280 px case and the new 1051 px and enlarged-text checks passed.
+
+The two Linux Docker Compose builds and smoke tests run in GitHub Actions. They were not repeated locally. No VM deployment was performed.
+
 ## Git import checks
 
 Before preparing the initial commit, `git ls-remote --symref` returned no references for the target repository. A byte comparison verified all 112 project files against the v1.2 review archive. `git check-ignore -v` confirmed exclusions for runtime storage, environment files, database backups, dependencies and frontend build output. This import used the existing release test results below. No database migration or server deployment was required.
