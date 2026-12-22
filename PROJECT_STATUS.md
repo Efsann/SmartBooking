@@ -1,3 +1,6 @@
+## Database engineering contribution
+
+Created Azerbaijani database architecture/runbook documentation, a Mermaid ER diagram derived from Alembic revisions `0001`–`0003`, tenant-scoped read-only PostgreSQL reports, and a presentation Q&A/speech. Reviewed the actual SQL data access layer (SQLAlchemy `Connection`, not ORM model classes) and existing backup/restore design. No production database, migration, business logic, or VM was changed. The current Windows work environment has no local PostgreSQL client/service or Docker, so the added reporting SQL has not been executed against an isolated database. The feature branch is based on the fetched current `origin/main`; commit `022737b` was pushed to `feature/database-engineering`. A pull request is being prepared and has not been merged.
 # SmartBooking release status
 
 ## University demonstration · 22 December 2026

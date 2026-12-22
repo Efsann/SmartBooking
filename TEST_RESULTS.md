@@ -1,3 +1,9 @@
+## Database engineering contribution
+
+- Reviewed `backend/app/`, Alembic revisions `0001`–`0003`, `infra/vm2/`, `docs/DATABASE.md`, `docs/OPERATIONS.md`, and the existing backup/restore scripts. Confirmed there is no separate SQLAlchemy ORM model file; schema definitions live in Alembic migrations and application queries use SQLAlchemy `Connection` with parameterized SQL.
+- Added `docs/DATABASE_GUIDE_AZ.md`, `docs/DATABASE_ERD.md`, `infra/vm2/reports.sql`, and `docs/DATABASE_PRESENTATION_AZ.md`. ERD relationships were compared with migration foreign keys. Reports use the actual schema names and tenant-scoped read-only queries; no customer names or phone numbers are selected.
+- Environment check: PowerShell `Get-Command psql,pg_isready,docker,gh -ErrorAction SilentlyContinue` returned no matching tools; `Get-Service *postgres*` found no PostgreSQL service. PostgreSQL version was therefore unavailable in this session. The new SQL was not executed against an isolated database. Production and the two VMs were not contacted. No migration, backup, production database, application logic or VM configuration was changed.
+- `git fetch origin` succeeded and the branch base is the current `origin/main` revision. `git diff --cached --check` passed before the initial commit; a focused secret-pattern scan returned no matches in the contribution files. Commit `022737b` was pushed to `feature/database-engineering`. The pull request is being prepared and has not been merged.
 # SmartBooking v1.2 test results
 
 ## Demonstration catalog and wizard layout · 22 December 2026
